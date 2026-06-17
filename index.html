@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Recruitment Agent — eTeam Infoservices</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0F1923;
+  --navy2:#1a2d3d;
+  --teal:#1A6B8A;
+  --teal-light:#e8f4f8;
+  --teal-mid:#b8dde8;
+  --bg:#F7F6F3;
+  --surface:#ffffff;
+  --border:#e2e0d8;
+  --border2:#ccc9be;
+  --text:#1e1e1e;
+  --text2:#555;
+  --text3:#999;
+  --result-bg:#0d1b26;
+  --result-border:#1e3448;
+  --result-text:#d4e8f0;
+  --result-head:#4fc3e8;
+  --radius:12px;
+  --radius-sm:8px;
+  --shadow:0 1px 4px rgba(0,0,0,.07),0 2px 8px rgba(0,0,0,.05);
+  --shadow-md:0 4px 20px rgba(0,0,0,.10);
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.6}
+
+/* HEADER */
+.header{background:var(--navy);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:200}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-mark{width:36px;height:36px;background:var(--teal);border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:15px;color:#fff;letter-spacing:-.5px}
+.logo-text{display:flex;flex-direction:column;gap:0}
+.logo-name{font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:15px;color:#fff;line-height:1.2}
+.logo-sub{font-size:11px;color:rgba(255,255,255,.45);line-height:1.2}
+.header-right{display:flex;align-items:center;gap:12px}
+.api-pill{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:5px 12px}
+.api-pill label{font-size:11px;color:rgba(255,255,255,.5);white-space:nowrap}
+.api-pill input{background:none;border:none;outline:none;font-size:12px;color:rgba(255,255,255,.85);font-family:'Inter',sans-serif;width:200px}
+.api-pill input::placeholder{color:rgba(255,255,255,.3)}
+.eye-btn{background:none;border:none;cursor:pointer;color:rgba(255,255,255,.4);font-size:13px;padding:0;transition:color .15s}
+.eye-btn:hover{color:rgba(255,255,255,.75)}
+.live-badge{display:flex;align-items:center;gap:6px;font-size:11.5px;color:rgba(255,255,255,.55);font-weight:500}
+.dot{width:7px;height:7px;background:#4fc3e8;border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+
+/* LAYOUT */
+.app{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 60px)}
+
+/* SIDEBAR */
+.sidebar{background:var(--surface);border-right:1px solid var(--border);padding:1.5rem 0;display:flex;flex-direction:column}
+.sid-group{padding:0 1rem 1rem}
+.sid-lbl{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;padding:0 .5rem .6rem}
+.nav{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius-sm);cursor:pointer;font-size:13.5px;color:var(--text2);font-weight:500;margin-bottom:2px;transition:all .13s;border:1px solid transparent}
+.nav:hover{background:var(--bg);color:var(--text)}
+.nav.on{background:var(--teal-light);color:var(--teal);border-color:var(--teal-mid)}
+.nav-icon{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;font-size:10px;background:var(--teal-light);color:var(--teal);padding:2px 7px;border-radius:10px;font-weight:600}
+.divider{border:none;border-top:1px solid var(--border);margin:8px 1rem}
+.saved-item{display:flex;align-items:flex-start;gap:8px;padding:7px 12px;border-radius:var(--radius-sm);cursor:pointer;font-size:12px;color:var(--text2);margin-bottom:2px;line-height:1.4;transition:all .13s}
+.saved-item:hover{background:var(--bg)}
+.saved-item.on{background:var(--teal-light);color:var(--teal);font-weight:500}
+.saved-dot{width:6px;height:6px;background:var(--border2);border-radius:50%;margin-top:6px;flex-shrink:0}
+.saved-item.on .saved-dot{background:var(--teal)}
+
+/* MAIN */
+.main{padding:2rem;overflow-y:auto}
+.panel{display:none}.panel.on{display:block}
+.pg-head{margin-bottom:1.5rem}
+.pg-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:21px;font-weight:700;color:var(--text);margin-bottom:4px}
+.pg-desc{font-size:13px;color:var(--text2)}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;margin-bottom:1rem;box-shadow:var(--shadow)}
+.card-title{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.9rem;display:flex;align-items:center;gap:7px}
+.card-title-icon{font-size:15px;color:var(--teal)}
+
+/* FORM */
+label{font-size:12.5px;font-weight:500;color:var(--text2);display:block;margin-bottom:5px}
+textarea,input[type=text],select{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13.5px;font-family:'Inter',sans-serif;background:var(--surface);color:var(--text);transition:border-color .13s,box-shadow .13s}
+textarea:focus,input[type=text]:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(26,107,138,.1)}
+textarea{resize:vertical}
+.fld{margin-bottom:.9rem}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+
+/* SOURCE TABS */
+.stabs{display:flex;gap:4px;margin-bottom:.9rem}
+.stab{padding:5px 14px;border:1px solid var(--border);border-radius:20px;font-size:12px;cursor:pointer;background:var(--surface);color:var(--text2);font-weight:500;font-family:'Inter',sans-serif;transition:all .13s}
+.stab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.stab:hover:not(.on){border-color:var(--border2);background:var(--bg)}
+
+/* SAVED JDS in form */
+.jd-card{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;font-size:13px;margin-bottom:6px;transition:all .13s;background:var(--surface)}
+.jd-card:hover{border-color:var(--border2);background:var(--bg)}
+.jd-card.on{border-color:var(--teal);background:var(--teal-light);color:var(--teal);font-weight:500}
+.jd-card-icon{font-size:16px;color:var(--text3);flex-shrink:0}
+.jd-card.on .jd-card-icon{color:var(--teal)}
+
+/* FILE DROP */
+.filedrop{border:2px dashed var(--border);border-radius:var(--radius-sm);padding:2rem;text-align:center;cursor:pointer;color:var(--text2);font-size:13px;transition:all .13s}
+.filedrop:hover{border-color:var(--teal);background:var(--teal-light)}
+.filedrop-icon{font-size:28px;display:block;margin-bottom:8px}
+.file-ok{font-size:12px;color:#166534;margin-top:6px;font-weight:500}
+
+/* Q TYPE TOGGLES */
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:6px}
+.tbtn{padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;cursor:pointer;background:var(--surface);color:var(--text2);text-align:left;display:flex;align-items:center;gap:8px;font-family:'Inter',sans-serif;font-weight:500;transition:all .13s}
+.tbtn:hover:not(.on){background:var(--bg)}
+.tbtn.on{border-color:var(--teal);background:var(--teal-light);color:var(--teal)}
+.tbtn-icon{font-size:16px;flex-shrink:0}
+
+/* RUN BUTTON */
+.run{width:100%;padding:12px 20px;background:var(--teal);color:#fff;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:'Plus Jakarta Sans',sans-serif;transition:all .15s;box-shadow:0 2px 8px rgba(26,107,138,.3)}
+.run:hover:not(:disabled){background:#155a75;box-shadow:0 4px 14px rgba(26,107,138,.35);transform:translateY(-1px)}
+.run:active:not(:disabled){transform:translateY(0)}
+.run:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;transform:none}
+
+/* RESULT AREA */
+.res{margin-top:1rem;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-md);display:none}
+.res-hdr{background:var(--navy2);padding:10px 1.25rem;display:flex;align-items:center;justify-content:space-between}
+.res-lbl{font-size:11px;font-weight:600;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.07em}
+.res-actions{display:flex;gap:6px}
+.cpybtn{padding:4px 12px;font-size:11.5px;border:1px solid rgba(255,255,255,.2);border-radius:20px;cursor:pointer;background:rgba(255,255,255,.06);color:rgba(255,255,255,.6);font-family:'Inter',sans-serif;transition:all .13s}
+.cpybtn:hover{background:rgba(255,255,255,.12);color:rgba(255,255,255,.9)}
+.res-body{background:var(--result-bg);padding:1.25rem;min-height:140px;font-size:13px;font-family:'Inter',monospace;line-height:1.85;color:var(--result-text);white-space:pre-wrap}
+.res-ph{padding:3rem;text-align:center;font-size:12.5px;color:rgba(255,255,255,.25);font-style:italic}
+.cursor{display:inline-block;width:8px;height:14px;background:var(--result-head);margin-left:2px;animation:blink .9s infinite;vertical-align:middle}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* SPINNER */
+.spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .65s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--navy);color:#fff;padding:10px 18px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;box-shadow:var(--shadow-md);opacity:0;pointer-events:none;transition:opacity .25s;z-index:9999;border:1px solid rgba(255,255,255,.1)}
+.toast.show{opacity:1;pointer-events:auto}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .app{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .header{padding:0 1rem}
+  .api-pill input{width:120px}
+  .main{padding:1rem}
+  .r2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo">
+    <div class="logo-mark">eT</div>
+    <div class="logo-text">
+      <div class="logo-name">AI Recruitment Agent</div>
+      <div class="logo-sub">eTeam Infoservices · Domestic IT Staffing</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="api-pill">
+      <label for="apikey">API Key</label>
+      <input type="password" id="apikey" placeholder="sk-ant-api03-…" oninput="saveKey()" autocomplete="off"/>
+      <button class="eye-btn" onclick="toggleKey()" title="Show/hide">👁</button>
+    </div>
+    <div class="live-badge"><span class="dot"></span>Claude AI</div>
+  </div>
+</header>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sid-group">
+      <div class="sid-lbl">Tools</div>
+      <div class="nav on" onclick="go('screen',this)"><span class="nav-icon">🔍</span> Screen CV</div>
+      <div class="nav" onclick="go('rank',this)"><span class="nav-icon">🏆</span> Score &amp; Rank</div>
+      <div class="nav" onclick="go('interview',this)"><span class="nav-icon">💬</span> Interview Qs</div>
+      <div class="nav" onclick="go('email',this)"><span class="nav-icon">✉️</span> Shortlist Email</div>
+    </div>
+    <hr class="divider"/>
+    <div class="sid-group">
+      <div class="sid-lbl">Saved JDs</div>
+      <div class="saved-item on" id="sq1" onclick="sideJD(1)"><span class="saved-dot"></span>Python SDET · Zensar</div>
+      <div class="saved-item" id="sq2" onclick="sideJD(2)"><span class="saved-dot"></span>Salesforce LWC · Zensar</div>
+      <div class="saved-item" id="sq3" onclick="sideJD(3)"><span class="saved-dot"></span>NICE CXone · Accenture</div>
+      <div class="saved-item" id="sq4" onclick="sideJD(4)"><span class="saved-dot"></span>C/C++ Unix · Zensar</div>
+      <div class="saved-item" id="sq5" onclick="sideJD(5)"><span class="saved-dot"></span>Treasury Tech · Zensar</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ══ SCREEN ══ -->
+    <div class="panel on" id="tab-screen">
+      <div class="pg-head">
+        <div class="pg-title">Screen a CV</div>
+        <div class="pg-desc">Match a candidate against a JD and get a structured fit report with recommendation.</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="card-title-icon">📋</span> Job description</div>
+        <div class="stabs">
+          <button class="stab on" onclick="jdMode('paste',this)">Paste text</button>
+          <button class="stab" onclick="jdMode('upload',this)">Upload file</button>
+          <button class="stab" onclick="jdMode('saved',this)">Saved JDs</button>
+        </div>
+        <div id="jd-paste">
+          <textarea id="jd-text" rows="5" placeholder="Paste the full job description here…"></textarea>
+        </div>
+        <div id="jd-upload" style="display:none">
+          <div class="filedrop" onclick="document.getElementById('jdf').click()">
+            <span class="filedrop-icon">📂</span>Click to upload a .txt JD file
+          </div>
+          <input type="file" id="jdf" accept=".txt" style="display:none" onchange="loadFile(this)"/>
+          <div id="jdf-ok" class="file-ok"></div>
+        </div>
+        <div id="jd-saved" style="display:none">
+          <div class="jd-card on" id="jc1" onclick="pickJD(1)"><span class="jd-card-icon">📄</span>Python Automation / SDET — Zensar (SRF 143996)</div>
+          <div class="jd-card" id="jc2" onclick="pickJD(2)"><span class="jd-card-icon">📄</span>Salesforce LWC Developer — Zensar (SRF 144428)</div>
+          <div class="jd-card" id="jc3" onclick="pickJD(3)"><span class="jd-card-icon">📄</span>NICE CXone Contact Center — Accenture</div>
+          <div class="jd-card" id="jc4" onclick="pickJD(4)"><span class="jd-card-icon">📄</span>C/C++ Unix Developer — Zensar (SRF 144743)</div>
+          <div class="jd-card" id="jc5" onclick="pickJD(5)"><span class="jd-card-icon">📄</span>Treasury Tech (FIS/Finastra) — Zensar</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="card-title-icon">👤</span> Candidate</div>
+        <div class="r2">
+          <div class="fld"><label>Candidate name</label><input type="text" id="c-name" placeholder="e.g. Rahul Sharma"/></div>
+          <div class="fld"><label>Current CTC (optional)</label><input type="text" id="c-ctc" placeholder="e.g. 8 LPA"/></div>
+        </div>
+        <div class="fld"><label>CV content — paste the full CV text</label><textarea id="c-cv" rows="8" placeholder="Paste the candidate's complete CV here…"></textarea></div>
+      </div>
+      <button class="run" id="sc-btn" onclick="runScreen()">🔍 &nbsp;Screen this candidate</button>
+      <div class="res" id="sc-res">
+        <div class="res-hdr">
+          <span class="res-lbl">Screening report</span>
+          <div class="res-actions"><button class="cpybtn" onclick="copyRes('sc-body')">⎘ Copy report</button></div>
+        </div>
+        <div class="res-body" id="sc-body"><div class="res-ph">Screening results will appear here…</div></div>
+      </div>
+    </div>
+
+    <!-- ══ RANK ══ -->
+    <div class="panel" id="tab-rank">
+      <div class="pg-head">
+        <div class="pg-title">Score &amp; rank candidates</div>
+        <div class="pg-desc">Compare multiple candidates against a role and get a ranked scorecard with fit scores.</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="card-title-icon">⚙️</span> Role details</div>
+        <div class="r2">
+          <div class="fld"><label>Role title</label><input type="text" id="r-role" placeholder="e.g. Python Automation Engineer"/></div>
+          <div class="fld"><label>Location &amp; type</label><input type="text" id="r-loc" placeholder="e.g. Pune · FTE · 8–14 LPA"/></div>
+        </div>
+        <div class="fld"><label>Must-have skills (comma separated)</label><input type="text" id="r-must" placeholder="e.g. Python, Selenium, pytest, Jenkins, CI/CD"/></div>
+        <div class="fld"><label>Good-to-have skills</label><input type="text" id="r-nice" placeholder="e.g. Docker, Robot Framework, Playwright"/></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="card-title-icon">👥</span> Candidate list</div>
+        <div class="fld">
+          <label>One candidate per line — Name | Skills | Experience | Notice period</label>
+          <textarea id="r-cands" rows="8" placeholder="Amit Kumar | Python, Selenium, Jenkins, pytest | 4 yrs | 30 days&#10;Priya Sharma | Python, Robot Framework, Docker, API testing | 3 yrs | 15 days&#10;Rajan Mehta | Java, Selenium, TestNG, Maven | 5 yrs | 60 days&#10;Deepa Iyer | Python, Cypress, Playwright | 2.5 yrs | Immediate"></textarea>
+        </div>
+      </div>
+      <button class="run" id="rk-btn" onclick="runRank()">🏆 &nbsp;Score &amp; rank candidates</button>
+      <div class="res" id="rk-res">
+        <div class="res-hdr">
+          <span class="res-lbl">Ranked scorecard</span>
+          <div class="res-actions"><button class="cpybtn" onclick="copyRes('rk-body')">⎘ Copy scorecard</button></div>
+        </div>
+        <div class="res-body" id="rk-body"><div class="res-ph">Ranked results will appear here…</div></div>
+      </div>
+    </div>
+
+    <!-- ══ INTERVIEW ══ -->
+    <div class="panel" id="tab-interview">
+      <div class="pg-head">
+        <div class="pg-title">Interview questions</div>
+        <div class="pg-desc">Generate targeted, role-specific interview questions for any candidate.</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="card-title-icon">💬</span> Interview setup</div>
+        <div class="r2">
+          <div class="fld"><label>Role</label><input type="text" id="iv-role" placeholder="e.g. Salesforce LWC Developer"/></div>
+          <div class="fld"><label>Candidate name</label><input type="text" id="iv-cand" placeholder="e.g. Sowndarya"/></div>
+        </div>
+        <div class="fld"><label>Experience level</label>
+          <select id="iv-exp">
+            <option>Fresher (0–1 yr)</option>
+            <option selected>Mid-level (2–5 yrs)</option>
+            <option>Senior (5–10 yrs)</option>
+            <option>Lead / Architect (10+ yrs)</option>
+          </select>
+        </div>
+        <div class="fld"><label>Key skills &amp; areas to probe</label>
+          <textarea id="iv-skills" rows="3" placeholder="e.g. LWC components, Apex triggers, SOQL, REST integrations, deployment best practices…"></textarea>
+        </div>
+        <div class="fld"><label>Question types to include</label>
+          <div class="tgrid">
+            <button class="tbtn on" id="iq-tech" onclick="this.classList.toggle('on')"><span class="tbtn-icon">⚙️</span> Technical depth</button>
+            <button class="tbtn on" id="iq-beh" onclick="this.classList.toggle('on')"><span class="tbtn-icon">🤝</span> Behavioural</button>
+            <button class="tbtn on" id="iq-sit" onclick="this.classList.toggle('on')"><span class="tbtn-icon">💡</span> Situational</button>
+            <button class="tbtn" id="iq-sal" onclick="this.classList.toggle('on')"><span class="tbtn-icon">💰</span> Salary &amp; notice</button>
+          </div>
+        </div>
+      </div>
+      <button class="run" id="iv-btn" onclick="runInterview()">✨ &nbsp;Generate questions</button>
+      <div class="res" id="iv-res">
+        <div class="res-hdr">
+          <span class="res-lbl">Interview questions</span>
+          <div class="res-actions"><button class="cpybtn" onclick="copyRes('iv-body')">⎘ Copy questions</button></div>
+        </div>
+        <div class="res-body" id="iv-body"><div class="res-ph">Interview questions will appear here…</div></div>
+      </div>
+    </div>
+
+    <!-- ══ EMAIL ══ -->
+    <div class="panel" id="tab-email">
+      <div class="pg-head">
+        <div class="pg-title">Shortlist email</div>
+        <div class="pg-desc">Draft a polished, client-ready shortlist email in seconds.</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="card-title-icon">✉️</span> Email details</div>
+        <div class="r2">
+          <div class="fld"><label>Client / company</label><input type="text" id="em-client" placeholder="e.g. Zensar Technologies"/></div>
+          <div class="fld"><label>Role</label><input type="text" id="em-role" placeholder="e.g. Python SDET — SRF 143996"/></div>
+        </div>
+        <div class="r2">
+          <div class="fld"><label>Hiring manager (optional)</label><input type="text" id="em-hm" placeholder="e.g. Rajiv Nair"/></div>
+          <div class="fld"><label>Your name (sender)</label><input type="text" id="em-from" placeholder="e.g. Arpit Bansal"/></div>
+        </div>
+        <div class="fld"><label>Shortlisted candidates — Name | Match % | Key highlight</label>
+          <textarea id="em-cands" rows="5" placeholder="Amit Kumar | 92% | 4 yrs Python + Selenium, 30-day notice, ex-TCS&#10;Priya Sharma | 85% | Robot Framework specialist, immediate joiner&#10;Deepa Iyer | 80% | Playwright + API testing, 15-day notice"></textarea>
+        </div>
+        <div class="r2">
+          <div class="fld"><label>Tone</label>
+            <select id="em-tone">
+              <option>Professional &amp; concise</option>
+              <option>Warm &amp; consultative</option>
+              <option>Formal</option>
+            </select>
+          </div>
+          <div class="fld"><label>SRF / req code (optional)</label><input type="text" id="em-srf" placeholder="e.g. SRF 143996"/></div>
+        </div>
+      </div>
+      <button class="run" id="em-btn" onclick="runEmail()">✉️ &nbsp;Draft shortlist email</button>
+      <div class="res" id="em-res">
+        <div class="res-hdr">
+          <span class="res-lbl">Draft email</span>
+          <div class="res-actions"><button class="cpybtn" onclick="copyRes('em-body')">⎘ Copy email</button></div>
+        </div>
+        <div class="res-body" id="em-body"><div class="res-ph">Your draft email will appear here…</div></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const JDS={
+  1:"Role: Python Automation/SDET | SRF: 143996 | Client: Zensar Technologies | Location: Pune | Type: FTE | Experience: 3-6 yrs | Must-have: Python, Selenium, pytest, Jenkins, Git, CI/CD pipelines, REST API testing | Good-to-have: Docker, Robot Framework, Playwright | Budget: 8-14 LPA | Notice: up to 30 days preferred",
+  2:"Role: Salesforce LWC Developer | SRF: 144428 | Client: Zensar Technologies | Location: Hyderabad | Type: FTE | Experience: 3-5 yrs | Must-have: Salesforce LWC, Aura framework, Apex, SOQL, Flows, Integration patterns | Certifications preferred: PD1/PD2 | Budget: 10-16 LPA",
+  3:"Role: NICE CXone Contact Center Engineer | Client: Accenture | Type: Contract/FTE | Experience: 4-8 yrs | Must-have: NICE CXone, IVR design, ACD routing, workforce management, CRM integrations (Salesforce/ServiceNow) | Notice: Immediate to 30 days | Location: Bangalore/Hybrid",
+  4:"Role: C/C++ Unix Developer | SRF: 144743 | Client: Zensar Technologies | Location: Pune | Type: FTE | Experience: 4-7 yrs | Must-have: C, C++, Unix/Linux system programming, multithreading, socket programming, Makefile, GDB | Good-to-have: Embedded systems, POSIX, Boost | Budget: 9-15 LPA",
+  5:"Role: Treasury Technology Consultant | Client: Zensar Technologies | Domain: Banking/Treasury | Experience: 5-10 yrs | Must-have: FIS Integrity or FIS Quantum or Finastra Ambit Risk, treasury risk management, FX/derivatives/money markets | Location: Pune or Mumbai | Budget: 14-22 LPA"
+};
+let selJD=null;
+
+// ── API Key ──
+function saveKey(){
+  const k=document.getElementById('apikey').value.trim();
+  if(k) localStorage.setItem('eteam_key',k);
+}
+function toggleKey(){
+  const i=document.getElementById('apikey');
+  i.type=i.type==='password'?'text':'password';
+}
+window.addEventListener('load',()=>{
+  const k=localStorage.getItem('eteam_key');
+  if(k) document.getElementById('apikey').value=k;
+});
+
+// ── Nav ──
+function go(tab,el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nav').forEach(n=>n.classList.remove('on'));
+  document.getElementById('tab-'+tab).classList.add('on');
+  el.classList.add('on');
+}
+
+// ── JD modes ──
+function jdMode(mode,el){
+  ['paste','upload','saved'].forEach(m=>document.getElementById('jd-'+m).style.display=m===mode?'block':'none');
+  el.parentElement.querySelectorAll('.stab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+}
+function loadFile(inp){
+  if(!inp.files[0])return;
+  const r=new FileReader();
+  r.onload=e=>{window._jdFile=e.target.result;document.getElementById('jdf-ok').textContent='✓ '+inp.files[0].name+' loaded';};
+  r.readAsText(inp.files[0]);
+}
+function pickJD(n){
+  selJD=JDS[n];
+  for(let i=1;i<=5;i++) document.getElementById('jc'+i).classList.toggle('on',i===n);
+}
+function sideJD(n){
+  pickJD(n);
+  jdMode('saved',document.querySelector('.stab:last-child'));
+  for(let i=1;i<=5;i++) document.getElementById('sq'+i).classList.toggle('on',i===n);
+  // switch to screen tab
+  go('screen',document.querySelectorAll('.nav')[0]);
+}
+function getJD(){
+  const pv=document.getElementById('jd-paste').style.display!=='none';
+  const uv=document.getElementById('jd-upload').style.display!=='none';
+  if(pv)return document.getElementById('jd-text').value.trim();
+  if(uv)return window._jdFile||'';
+  return selJD||'';
+}
+
+// ── Claude call ──
+async function callClaude(prompt,bodyId,resId,btnId,btnHtml){
+  const key=document.getElementById('apikey').value.trim();
+  if(!key){toast('⚠️ Please enter your Anthropic API key in the header');return;}
+  const btn=document.getElementById(btnId);
+  const res=document.getElementById(resId);
+  const body=document.getElementById(bodyId);
+  btn.disabled=true;
+  btn.innerHTML='<span class="spin"></span>&nbsp; AI is working…';
+  res.style.display='block';
+  body.innerHTML='<span class="cursor"></span>';
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens:1500,
+        system:'You are an expert IT recruitment consultant at eTeam Infoservices, a leading India domestic IT staffing company. Be structured, direct, and actionable. Use CAPS for section headers. No markdown asterisks or hash symbols.',
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error?.message||'API error '+r.status);
+    const txt=(d.content||[]).map(b=>b.text||'').join('');
+    body.textContent=txt;
+    toast('✓ Done');
+  }catch(e){
+    body.style.color='#f87171';
+    body.textContent='Error: '+e.message+'\n\nMake sure your API key is correct.';
+    toast('Error — check API key');
+  }
+  btn.disabled=false;
+  btn.innerHTML=btnHtml;
+}
+
+// ── Runners ──
+function runScreen(){
+  const jd=getJD(),cv=document.getElementById('c-cv').value.trim();
+  const name=document.getElementById('c-name').value.trim()||'the candidate';
+  const ctc=document.getElementById('c-ctc').value.trim();
+  if(!jd){toast('Please provide a job description');return;}
+  if(!cv){toast('Please paste the candidate CV');return;}
+  callClaude(
+    `Screen ${name}${ctc?' (current CTC: '+ctc+')':''} against this JD and CV.\n\nJD:\n${jd}\n\nCV:\n${cv}\n\nProvide:\n1. OVERALL FIT SCORE (out of 10 + one-line verdict)\n2. MATCHING SKILLS (what aligns well)\n3. SKILL GAPS (what is missing from JD)\n4. CANDIDATE STRENGTHS (2-3 lines)\n5. CONCERNS / RED FLAGS (if any)\n6. RECOMMENDATION (Shortlist / Hold / Reject + clear reason)\n7. PROBING INTERVIEW QUESTIONS (3 targeted questions)\n\nBe specific and use actual skills from the CV.`,
+    'sc-body','sc-res','sc-btn','🔍 &nbsp;Screen this candidate'
+  );
+}
+function runRank(){
+  const role=document.getElementById('r-role').value.trim();
+  const cands=document.getElementById('r-cands').value.trim();
+  if(!role||!cands){toast('Please enter role and candidates');return;}
+  callClaude(
+    `Rank these candidates for: ${role} at ${document.getElementById('r-loc').value||'location TBD'}.\nMust-have skills: ${document.getElementById('r-must').value||'as relevant'}\nGood-to-have: ${document.getElementById('r-nice').value||'N/A'}\n\nCandidates:\n${cands}\n\nFor each candidate give: RANK, SCORE/100, SKILL MATCH (High/Medium/Low), NOTICE note, KEY STRENGTH, CONCERN.\n\nEnd with FINAL RECOMMENDATION: top 2-3 to shortlist and why.`,
+    'rk-body','rk-res','rk-btn','🏆 &nbsp;Score &amp; rank candidates'
+  );
+}
+function runInterview(){
+  const role=document.getElementById('iv-role').value.trim();
+  if(!role){toast('Please enter the role');return;}
+  const types=[];
+  if(document.getElementById('iq-tech').classList.contains('on'))types.push('Technical depth');
+  if(document.getElementById('iq-beh').classList.contains('on'))types.push('Behavioural');
+  if(document.getElementById('iq-sit').classList.contains('on'))types.push('Situational');
+  if(document.getElementById('iq-sal').classList.contains('on'))types.push('Salary and notice period');
+  callClaude(
+    `Generate interview questions for ${document.getElementById('iv-cand').value||'the candidate'}, a ${document.getElementById('iv-exp').value} applying for ${role}.\nAreas to probe: ${document.getElementById('iv-skills').value||'general role skills'}\nQuestion types: ${types.join(', ')||'Technical'}\n\nFor each category, give 3-5 targeted questions. For technical ones, note what a strong answer should cover. Avoid generic questions — make them specific to this role.`,
+    'iv-body','iv-res','iv-btn','✨ &nbsp;Generate questions'
+  );
+}
+function runEmail(){
+  const client=document.getElementById('em-client').value.trim();
+  const role=document.getElementById('em-role').value.trim();
+  const cands=document.getElementById('em-cands').value.trim();
+  if(!client||!role||!cands){toast('Please fill client, role, and candidates');return;}
+  callClaude(
+    `Draft a shortlist email to ${client} for the role of ${role}${document.getElementById('em-srf').value?' ('+document.getElementById('em-srf').value+')':''}.\nHiring manager: ${document.getElementById('em-hm').value||'Hiring Team'}\nFrom: ${document.getElementById('em-from').value||'eTeam Recruitment'}, eTeam Infoservices\nTone: ${document.getElementById('em-tone').value}\n\nShortlisted candidates:\n${cands}\n\nInclude: subject line, brief intro, structured candidate summaries (easy to scan), next steps suggestion, professional closing. Keep it crisp and client-ready.`,
+    'em-body','em-res','em-btn','✉️ &nbsp;Draft shortlist email'
+  );
+}
+
+// ── Utils ──
+function copyRes(id){
+  navigator.clipboard.writeText(document.getElementById(id).textContent).then(()=>toast('✓ Copied to clipboard'));
+}
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+</script>
+</body>
+</html>
